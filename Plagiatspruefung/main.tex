@@ -1,0 +1,553 @@
+% !TeX program = xelatex
+\documentclass[a4paper,11pt]{article}
+
+\usepackage{fontspec}
+\IfFontExistsTF{Arial}
+  {\setmainfont{Arial}\setsansfont{Arial}}
+  {\setmainfont{Liberation Sans}\setsansfont{Liberation Sans}}
+\setmonofont{DejaVu Sans Mono}[Scale=0.88]
+\newcommand{\versal}[1]{{\addfontfeature{LetterSpace=6.0}\MakeUppercase{#1}}}
+
+\usepackage[ngerman]{babel}
+\usepackage{xcolor}
+\definecolor{hsdrot}{HTML}{E60028}
+\definecolor{hsdgrau}{HTML}{58585A}
+\definecolor{hsddunkel}{HTML}{333333}
+\definecolor{hsdbalken}{HTML}{303031}
+\definecolor{hsdhell}{HTML}{F2F2F2}
+\definecolor{hsdmittel}{HTML}{D9D9D9}
+\definecolor{hsdlinie}{HTML}{BEBEBE}
+
+\usepackage[a4paper,left=2.8cm,right=2.8cm,top=2.2cm,bottom=2.6cm,footskip=1.1cm,headheight=14pt]{geometry}
+\usepackage{graphicx}
+\usepackage{tikz}
+\usepackage[most]{tcolorbox}
+\usepackage{fancyvrb}
+\usepackage{enumitem}
+\usepackage{ragged2e}
+\usepackage{needspace}
+\usepackage{fancyhdr}
+\usepackage{lastpage}
+\usepackage{ccicons}
+\usepackage{fontawesome5}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{microtype}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+\usepackage{hyperxmp}
+\urlstyle{same}
+\hypersetup{pdftitle={Abgaben mit freier Software auf Übereinstimmungen prüfen},
+  pdfauthor={Christian-Maximilian Steier (ZWEK\xmpcomma{} Hochschule Düsseldorf)},
+  pdfsubject={Lernmaterial für Lehrende: Plagiatsprüfung mit WCopyFind, Similarity Texter und JPlag},
+  pdfkeywords={Plagiat, Plagiatsprüfung, Open Source, WCopyFind, Similarity Texter, JPlag, Lehrende, ZWEK, Hochschule Düsseldorf, CC BY 4.0},
+  pdfcopyright={© 2026 Christian-Maximilian Steier, ZWEK, Hochschule Düsseldorf. Lizenz CC BY 4.0, https://creativecommons.org/licenses/by/4.0/},
+  pdflicenseurl={https://creativecommons.org/licenses/by/4.0/},
+  pdflang={de-DE},pdfdisplaydoctitle=true}
+\graphicspath{{icons/}}
+
+\renewcommand{\normalsize}{\fontsize{11}{13.6}\selectfont}
+\normalsize
+\RaggedRight
+\hyphenpenalty=10000 \exhyphenpenalty=10000
+\emergencystretch=3em
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+\raggedbottom
+\clubpenalty=10000 \widowpenalty=10000
+\setlist{itemsep=3pt,topsep=3pt,leftmargin=1.4em}
+
+\newcommand{\dokstand}{11.12.2026}
+\newcommand{\zwekmail}{\href{mailto:zwek@hs-duesseldorf.de}{zwek@hs-duesseldorf.de}}
+\newcommand{\quelle}{https://github.com/HSD-ZWEK/Resources/tree/main/Plagiatspruefung}
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+\renewcommand{\footrulewidth}{0.6pt}
+\fancyhead[L]{\footnotesize\bfseries\color{hsdgrau}Abgaben auf Übereinstimmungen prüfen\quad\textcolor{hsdrot}{\textperiodcentered}\quad Lernmaterial für Lehrende}
+\fancyhead[R]{\raisebox{-2pt}{\textcolor{hsdrot}{\rule{1.4cm}{2.2pt}}}}
+\fancyfoot[L]{\footnotesize\color{hsdgrau}\textbf{ZWEK \textbar\ Hochschule Düsseldorf}\\
+  Stand \dokstand\ \textperiodcentered\ Pflege: ZWEK, Hochschul- und Mediendidaktik}
+\fancyfoot[R]{\footnotesize\color{hsdgrau}\hyperref[lizenz]{\raisebox{-0.1em}{\ccby}\;CC~BY~4.0}\quad\textbf{Seite \thepage\ von \pageref*{LastPage}}}
+\fancypagestyle{erste}{\fancyhead{}}
+
+\newcommand{\icon}[2][0.95em]{\raisebox{-0.14em}{\includegraphics[height=#1]{#2.png}}}
+
+% Teilkopf: großer roter Kreis mit weißer Ziffer, darüber grau „Teil n von 5 · Dauer“
+\newcommand{\teil}[3]{%
+  \par\needspace{9\baselineskip}\vspace{16pt}%
+  \noindent\begin{minipage}[c]{40pt}\begin{tikzpicture}
+    \node[circle,fill=hsdrot,text=white,minimum size=30pt,inner sep=0pt,
+      font=\fontsize{17}{17}\selectfont\bfseries]{#1};
+  \end{tikzpicture}\end{minipage}%
+  \begin{minipage}[c]{\dimexpr\linewidth-40pt\relax}
+    {\footnotesize\bfseries\color{hsdgrau}\versal{Teil #1 von 5}\enspace\textperiodcentered\enspace\mdseries #3}\par\vspace{1pt}
+    {\fontsize{17}{20}\selectfont\bfseries\color{hsddunkel}#2\par}
+  \end{minipage}\par
+  \nobreak\vspace{4pt}{\color{hsdmittel}\rule{\linewidth}{0.6pt}}\par\nobreak\vspace{2pt}\nobreak}
+
+\newcommand{\nr}[1]{\tikz[baseline=(n.base)]\node[circle,fill=hsdrot,text=white,inner sep=0pt,
+  minimum size=13pt,font=\scriptsize\bfseries](n){#1};}
+\newenvironment{teilschritte}
+  {\begin{list}{}{\setlength{\leftmargin}{20pt}\setlength{\labelwidth}{14pt}
+   \setlength{\labelsep}{6pt}\setlength{\itemsep}{4pt}\setlength{\topsep}{4pt}}}
+  {\end{list}}
+\newcommand{\ts}[1]{\item[\nr{#1}]}
+
+\newcommand{\taste}[1]{\tcbox[on line,boxsep=0.5pt,left=4pt,right=4pt,top=1.5pt,bottom=1.5pt,
+  colback=white,colframe=hsdlinie,boxrule=0.6pt,arc=0pt]{\footnotesize\bfseries #1}}
+\newcommand{\datei}[1]{\texttt{#1}}
+\newcommand{\weiter}{\,\tikz[baseline=-0.6ex]\fill[hsdrot](0,-0.09)--(0.13,0)--(0,0.09)--cycle;\,}
+
+\fvset{formatcom=\color{white},fontsize=\fontsize{10.5}{13.5}\selectfont}
+\newtcolorbox{befehl}[1][Eingeben]{enhanced,breakable=false,arc=0pt,boxrule=0pt,
+  colback=hsddunkel,colframe=hsddunkel,left=10pt,right=10pt,top=5pt,bottom=7pt,
+  before skip=6pt,after skip=8pt,
+  borderline west={4pt}{0pt}{hsdrot},
+  before upper={\setlength{\parskip}{0pt}\setlength{\topsep}{0pt}\setlength{\partopsep}{0pt}%
+    {\scriptsize\bfseries\color{hsdmittel}\icon[0.85em]{terminal-weiss}\;\versal{#1}}\par\vspace{-5pt}},
+  after upper={\vspace{-4pt}}}
+
+\tcbset{hsdkasten/.style={enhanced,arc=0pt,boxrule=0pt,colback=hsdhell,colframe=hsdhell,
+  left=13pt,right=12pt,top=9pt,bottom=9pt,before skip=10pt,after skip=10pt}}
+\newtcolorbox{checkliste}[1]{hsdkasten,borderline west={4pt}{0pt}{hsdlinie},
+  before upper={{\footnotesize\bfseries\color{hsddunkel}\icon{check-circle-grau}\;\versal{#1}}\par\vspace{5pt}}}
+\newtcolorbox{tipp}{hsdkasten,borderline west={4pt}{0pt}{hsdlinie},
+  before upper={{\footnotesize\bfseries\color{hsddunkel}\icon{lightbulb-grau}\;\versal{Tipp}}\par\vspace{3pt}}}
+\newtcolorbox{achtung}[1]{hsdkasten,borderline west={4pt}{0pt}{hsdrot},
+  before upper={{\footnotesize\bfseries\color{hsdrot}\icon{exclamation-triangle-rot}\;\versal{Achtung}}\par\vspace{3pt}{\bfseries #1}\par\vspace{2pt}}}
+\newtcolorbox{aufloesung}{hsdkasten,borderline west={4pt}{0pt}{hsdlinie},
+  before upper={\setlength{\parskip}{5pt}{\footnotesize\bfseries\color{hsddunkel}\icon{check-circle-grau}\;\versal{Auflösung}}\par\vspace{3pt}}}
+\newtcolorbox{lizenz}{hsdkasten,borderline west={4pt}{0pt}{hsdlinie},
+  before upper={{\footnotesize\bfseries\color{hsddunkel}\versal{Weitergeben und anpassen erlaubt}}\par\vspace{5pt}}}
+\newcommand{\kaestchen}{\tikz[baseline=-0.8ex]\draw[hsdgrau,line width=0.8pt](0,-0.15)rectangle(0.28,0.13);}
+\newenvironment{haekchen}[1]
+  {\begin{list}{}{\setlength{\leftmargin}{20pt}\setlength{\labelwidth}{14pt}
+   \setlength{\labelsep}{6pt}\setlength{\itemsep}{4pt}\setlength{\topsep}{0pt}}
+   \let\punkt\relax\def\punkt{\item[#1]}}
+  {\end{list}}
+
+% Karte mit dunklem Titelbalken und roter Akzentlinie; #1 ist ein fertiges Symbol
+\newtcolorbox{karte}[2]{enhanced,arc=0pt,boxrule=0.6pt,colframe=hsdmittel,colback=white,
+  colbacktitle=hsdbalken,coltitle=white,fonttitle=\bfseries,
+  title={#1\;\;#2},toptitle=4pt,bottomtitle=4pt,left=10pt,right=10pt,
+  top=7pt,bottom=8pt,before skip=8pt,after skip=8pt,
+  overlay={\draw[hsdrot,line width=2pt]([yshift=1pt]title.south west)--([yshift=1pt]title.south east);}}
+
+\newcommand{\steckbrief}[2]{{\footnotesize\bfseries\color{hsdgrau}\versal{#1}}\par\vspace{-3pt}#2\par}
+
+% Quellenverweis in eckigen Klammern, verlinkt auf die Liste am Ende
+\newcommand{\q}[1]{\,[\hyperref[q#1]{#1}]}
+
+\begin{document}
+\thispagestyle{erste}
+
+% ------------------------------------------------------------------ Kopf
+\noindent\includegraphics[width=3.4cm]{hsd-logo.png}\hspace{0.8cm}\raisebox{0.72cm}{\includegraphics[height=0.57cm]{zwek-logo.png}}\hfill
+\raisebox{0.9cm}{\footnotesize\bfseries\color{hsdgrau}\versal{Lernmaterial für Lehrende}}
+\par\vspace{4pt}
+{\color{hsdrot}\rule{\linewidth}{2.2pt}}\par\vspace{10pt}
+{\fontsize{26}{30}\selectfont\bfseries Abgaben auf Übereinstimmungen prüfen\par}
+\vspace{4pt}
+{\large\color{hsddunkel}mit freier Software unter Windows, macOS und GNU/Linux. Etwa 30 Minuten mit Übung.\par}
+\vspace{10pt}
+
+\textbf{Freie Software vergleicht Texte, die Sie ihr geben.} Sie sucht nicht
+im Internet und nicht in Verlagsdatenbanken. Damit eignet sie sich für zwei
+Fälle: Abgaben Ihrer Teilnehmer*innen untereinander vergleichen und eine Abgabe gegen
+Quellen prüfen, die Sie schon in der Hand haben. Die Abgaben bleiben dabei auf
+Ihrem Rechner.
+
+\begin{checkliste}{Nach diesem Material können Sie}
+\begin{haekchen}{\kaestchen}
+\punkt einschätzen, was eine Plagiatssoftware findet und was nicht
+\punkt für Ihren Fall das passende Werkzeug wählen
+\punkt die Abgaben Ihrer Teilnehmer*innen auf Ihrem System vergleichen
+\punkt einen Treffer prüfen, bevor Sie von einem Plagiat sprechen
+\end{haekchen}
+\end{checkliste}
+
+\begin{checkliste}{Das brauchen Sie}
+\begin{haekchen}{\kaestchen}
+\punkt Einen Rechner mit \textbf{Windows, macOS oder GNU/Linux}. Unter macOS und GNU/Linux arbeiten Sie im Terminal.
+\punkt Die Abgaben als \datei{.docx}, \datei{.txt} oder \datei{.pdf} mit Text (keine Scans)
+\punkt Für die Übung die zwei Beispieltexte aus dem Ordner \datei{Uebung} unter \href{\quelle}{github.com/HSD-ZWEK/Resources}
+\end{haekchen}
+\end{checkliste}
+
+% ------------------------------------------------------------------ Teil 1
+\teil{1}{Was Software findet und was nicht}{etwa 5 Minuten}
+
+Plagiatssoftware sucht gleiche Wortfolgen in zwei Texten. Sie meldet
+\textbf{Übereinstimmungen}. Ob eine Übereinstimmung ein Plagiat ist,
+entscheiden Sie.
+
+\begin{tcbraster}[raster columns=2,raster equal height,raster column skip=10pt,
+  raster before skip=2pt,raster after skip=6pt]
+\begin{karte}{\faCheck}{Findet sie gut}
+\begin{itemize}
+\item Wörtlich übernommene Sätze und Absätze
+\item Übernahmen mit wenigen geänderten Wörtern
+\item Gleiche Stellen in mehreren Abgaben Ihrer Teilnehmer*innen
+\end{itemize}
+\end{karte}
+\begin{karte}{\faTimes}{Findet sie kaum}
+\begin{itemize}
+\item Umschreibungen mit eigenen Worten
+\item Übersetzungen aus einer anderen Sprache
+\item Übernommene Gliederung oder Argumentation
+\end{itemize}
+\end{karte}
+\end{tcbraster}
+
+Auch die großen Bezahlsysteme finden nicht alles. Die HTW Berlin hat 2013
+28 Systeme getestet. Ergebnis: Die Software übersieht Plagiate und meldet
+vor allem viele Stellen, die keine sind. Die Prozentwerte der Systeme sind nur
+ein Hinweis\q{1}. Ein Vergleich von 15 Systemen kam 2020 zum selben
+Schluss\q{2}.
+
+\begin{achtung}{Eine hohe Prozentzahl beweist nichts.}
+Korrekt belegte Zitate, die Aufgabenstellung, Vorlagen und feste Wendungen
+zählen alle als Übereinstimmung. Sehen Sie jede Fundstelle selbst an.
+\end{achtung}
+
+% ------------------------------------------------------------------ Teil 2
+\teil{2}{Das passende Werkzeug wählen}{etwa 5 Minuten}
+
+\begin{karte}{\icon[1.05em]{windows-weiss}}{WCopyFind: alle Abgaben Ihrer Teilnehmer*innen}
+\steckbrief{Was es tut}{Vergleicht jede Datei eines Ordners mit jeder anderen
+und mit zusätzlichen Quellen. Zeigt jedes auffällige Paar nebeneinander, die
+gleichen Stellen sind markiert\q{3}.}
+\steckbrief{Läuft auf}{Windows 10 und 11 (64 Bit), ohne Installation\q{3}.
+Unter macOS und GNU/Linux laut Autor mit Wine\q{9}.}
+\steckbrief{Liest}{\datei{.docx}, \datei{.doc}, \datei{.txt}, \datei{.html}, \datei{.pdf} mit Zusatzprogramm\q{3}}
+\steckbrief{Lizenz}{GNU GPL, kostenlos\q{3}}
+\end{karte}
+
+\begin{karte}{\icon[1.05em]{linux-weiss}}{sim\_text: alle Abgaben unter GNU/Linux}
+\steckbrief{Was es tut}{Vergleicht Textdateien und gibt für jedes Paar den
+Anteil gleicher Stellen in Prozent aus. Zeigt auf Wunsch die Stellen selbst\q{10}.}
+\steckbrief{Läuft auf}{Ubuntu ab 22.04 und Debian 12 als Paket
+\datei{similarity-tester}\q{11}. Im Terminal, ohne Fenster.}
+\steckbrief{Liest}{nur Text (\datei{.txt}). Word und PDF wandeln Sie vorher um\q{10}.}
+\steckbrief{Lizenz}{BSD, kostenlos\q{10}}
+\end{karte}
+
+\begin{karte}{\icon[1.05em]{apple-weiss}}{text-matcher: eine Abgabe gegen Quellen unter macOS}
+\steckbrief{Was es tut}{Sucht gleiche Passagen zwischen zwei Texten oder
+zwischen einem Text und einem Ordner\q{12}.}
+\steckbrief{Läuft auf}{macOS und GNU/Linux mit Python~3. Im Terminal, ohne Fenster.}
+\steckbrief{Liest}{nur Text (\datei{.txt})\q{12}}
+\steckbrief{Lizenz}{GNU GPL~3, kostenlos\q{12}}
+\end{karte}
+
+\begin{karte}{\faGlobe}{Similarity Texter: zwei Texte genau vergleichen}
+\steckbrief{Was es tut}{Stellt zwei Texte nebeneinander und markiert die
+gleichen Stellen. Erstellt auf Wunsch einen PDF-Bericht\q{4}.}
+\steckbrief{Läuft auf}{Jedem Rechner im Browser. Die Texte verlassen den
+Rechner nicht\q{4}.}
+\steckbrief{Liest}{\datei{.docx}, \datei{.odt}, \datei{.txt} oder eingefügten Text\q{4}}
+\steckbrief{Adresse}{\href{https://people.f4.htw-berlin.de/~weberwu/simtexter/app.html}{people.f4.htw-berlin.de/\textasciitilde weberwu/simtexter/app.html}}
+\end{karte}
+
+\begin{karte}{\icon[1.05em]{terminal-weiss}}{JPlag: Programmieraufgaben}
+\steckbrief{Was es tut}{Vergleicht Quellcode. Erkennt Kopien auch dann, wenn
+Variablen umbenannt oder Zeilen umgestellt wurden\q{5}.}
+\steckbrief{Läuft auf}{Windows, macOS und GNU/Linux mit Java ab Version 25.
+Rechnet nur auf dem eigenen Rechner\q{6}.}
+\steckbrief{Kann}{Java, Python, C, C++, C\#, JavaScript, Go, R, Rust und weitere Sprachen\q{6}}
+\steckbrief{Lizenz}{GNU GPL~3, kostenlos\q{6}}
+\end{karte}
+
+\begin{achtung}{Abgaben nicht in kostenlose Online-Prüfer hochladen.}
+Abgaben enthalten Namen und Leistungen von Studierenden. Bei kostenlosen
+Online-Diensten ist oft unklar, was mit dem Text geschieht\q{7}. Alle
+Werkzeuge hier rechnen auf Ihrem Rechner.
+\end{achtung}
+
+% ------------------------------------------------------------------ Teil 3
+\teil{3}{Abgaben Ihrer Teilnehmer*innen vergleichen}{etwa 10 Minuten}
+
+Lesen Sie nur den Abschnitt für Ihr System: Windows mit WCopyFind, GNU/Linux
+mit sim\_text oder macOS mit text-matcher.
+
+\subsection*{Windows: WCopyFind}
+
+\begin{karte}{\icon[1.05em]{windows-weiss}}{Einrichten}
+\begin{teilschritte}
+\ts{1} Im Browser \href{https://github.com/lab3e/WFindApps/releases}{\textbf{github.com/lab3e/WFindApps/releases}}
+öffnen. Das ist die Seite des Autors Louis Bloomfield.
+\ts{2} Beim obersten Eintrag \textbf{WCopyfind} unter \textbf{Assets} die
+\datei{.zip}-Datei laden und entpacken.
+\ts{3} \datei{WCopyfind.exe} doppelklicken. Eine Installation ist nicht nötig\q{3}.
+\ts{4} Für PDF-Dateien: \datei{pdftotext.exe} aus den Xpdf-Werkzeugen
+(\href{https://www.xpdfreader.com/download.html}{xpdfreader.com}) in denselben
+Ordner legen\q{3}.
+\end{teilschritte}
+\end{karte}
+
+\begin{tipp}
+Falls Windows einen blauen SmartScreen-Hinweis zeigt: \textbf{Weitere
+Informationen} \weiter{} \textbf{Trotzdem ausführen}. Fragen Sie vorher Ihre
+IT, wenn Sie auf dem Dienstrechner keine Programme starten dürfen.
+\end{tipp}
+
+\begin{karte}{\icon[1.05em]{windows-weiss}}{Vergleich starten}
+\begin{teilschritte}
+\ts{1} Zwei Ordner anlegen: \datei{Abgaben} mit allen Dateien und
+\datei{Bericht} für das Ergebnis. Der Bericht-Ordner muss vor dem Start
+da sein\q{8}.
+\ts{2} Mit einem Rechtsklick in die Dokumentliste alle Abgaben hinzufügen.
+Quellen, gegen die Sie prüfen wollen, nehmen Sie mit hinein\q{8}.
+\ts{3} Einstellungen setzen, siehe Tabelle.
+\ts{4} Den Ordner \datei{Bericht} als Ziel wählen und den Vergleich starten.
+Danach öffnet sich der Bericht im Browser\q{8}.
+\end{teilschritte}
+\end{karte}
+
+\needspace{12\baselineskip}
+{\footnotesize\bfseries\color{hsddunkel}\versal{Einstellungen für den Anfang}}\par\vspace{2pt}
+{\small
+\renewcommand{\arraystretch}{1.3}
+\begin{tabularx}{\linewidth}{@{}>{\RaggedRight\arraybackslash}p{5.4cm}>{\RaggedRight\arraybackslash}p{1.7cm}>{\RaggedRight\arraybackslash}X@{}}
+\toprule
+\textbf{Einstellung} & \textbf{Wert} & \textbf{Bedeutung}\\
+\midrule
+Shortest Phrase to Match & 6 & Erst sechs gleiche Wörter in Folge zählen\\
+Fewest Matches to Report & 100 & Paare mit weniger gleichen Wörtern bleiben weg\\
+Most Imperfections to Allow & 2 & Kleine Änderungen in einer Folge werden übersprungen\\
+Minimum \% of Matching Words & 80 & Anteil gleicher Wörter in einer Fundstelle\\
+Ignore Punctuation, Ignore Letter Case & an & Satzzeichen und Groß- und Kleinschreibung zählen nicht\\
+\bottomrule
+\end{tabularx}}
+\par\vspace{2pt}
+{\footnotesize\color{hsdgrau}Die Werte 6, 2 und 80 empfiehlt der Autor\q{8}.
+Für die Mindestzahl gleicher Wörter gibt er keinen Wert vor. 100 ist ein
+Startwert, bei kurzen Texten setzen Sie ihn niedriger. Die Bezeichnungen stammen
+aus der Anleitung des Autors und können in neueren Fassungen leicht abweichen.}
+
+\textbf{Den Bericht lesen.} Die Übersicht listet die auffälligen Paare. Ein
+Klick öffnet beide Dokumente nebeneinander. Gleiche Stellen sind rot
+unterstrichen\q{8}.
+
+% ---------------------------------------------------- GNU/Linux
+\subsection*{GNU/Linux: sim\_text}
+
+\begin{karte}{\icon[1.05em]{linux-weiss}}{Einrichten und vergleichen}
+\begin{teilschritte}
+\ts{1} Ein Terminal öffnen und die Programme installieren. Das zweite Paket
+bringt \datei{pdftotext} mit\q{11}.
+\end{teilschritte}
+\begin{befehl}
+\begin{Verbatim}
+sudo apt install similarity-tester poppler-utils
+\end{Verbatim}
+\end{befehl}
+\begin{teilschritte}
+\ts{2} In den Ordner \datei{Abgaben} wechseln und alles in Text umwandeln.
+Für Word-Dateien braucht es LibreOffice.
+\end{teilschritte}
+\begin{befehl}
+\begin{Verbatim}
+cd Abgaben
+soffice --headless --convert-to txt:Text *.docx
+for f in *.pdf; do pdftotext "$f"; done
+\end{Verbatim}
+\end{befehl}
+\begin{teilschritte}
+\ts{3} Alle Abgaben miteinander vergleichen. Jede Zeile nennt ein Paar, etwa
+„A consists for 35~\% of B material“. Paare unter 20~\% fehlen\q{10}.
+\end{teilschritte}
+\begin{befehl}
+\begin{Verbatim}
+sim_text -p *.txt
+\end{Verbatim}
+\end{befehl}
+\begin{teilschritte}
+\ts{4} Ein auffälliges Paar ansehen. Ohne \datei{-p} zeigt sim\_text die
+gleichen Stellen selbst\q{10}.
+\end{teilschritte}
+\begin{befehl}
+\begin{Verbatim}
+sim_text abgabe-a.txt abgabe-b.txt
+\end{Verbatim}
+\end{befehl}
+\end{karte}
+
+\begin{tipp}
+Gegen Quellen prüfen: Abgaben links, Quellen rechts vom senkrechten Strich.
+Dann vergleicht sim\_text jede Abgabe nur mit den Quellen\q{10}.
+\begin{befehl}
+\begin{Verbatim}
+sim_text -p -S *.txt "|" ../Quellen/*.txt
+\end{Verbatim}
+\end{befehl}
+In Debian~13 fehlt das Paket. Dort bauen Sie sim aus dem Quellcode von
+\href{https://dickgrune.com/Programs/similarity_tester/}{dickgrune.com}.
+\end{tipp}
+
+% ---------------------------------------------------- macOS
+\subsection*{macOS: text-matcher}
+
+\begin{karte}{\icon[1.05em]{apple-weiss}}{Einrichten und vergleichen}
+\begin{teilschritte}
+\ts{1} Das Programm Terminal öffnen und text-matcher installieren\q{12}. Fehlt
+Python, bietet macOS an, die Entwicklerwerkzeuge zu installieren. Zustimmen
+und den Befehl wiederholen.
+\end{teilschritte}
+\begin{befehl}
+\begin{Verbatim}
+pip3 install --user text-matcher
+\end{Verbatim}
+\end{befehl}
+\begin{teilschritte}
+\ts{2} Steht in der Ausgabe eine Warnung „is not on PATH“, nennt sie den Ordner
+mit text-matcher. Rufen Sie das Programm dann mit diesem Pfad auf.
+\ts{3} Word-Dateien in Text umwandeln. Das Werkzeug \datei{textutil} ist in
+macOS eingebaut.
+\end{teilschritte}
+\begin{befehl}
+\begin{Verbatim}
+cd Abgaben
+textutil -convert txt *.docx
+\end{Verbatim}
+\end{befehl}
+\begin{teilschritte}
+\ts{4} Eine Abgabe gegen den Ordner mit Quellen oder anderen Abgaben prüfen.
+Die Ausgabe nennt jede gemeinsame Passage mit Text\q{12}.
+\end{teilschritte}
+\begin{befehl}
+\begin{Verbatim}
+text-matcher abgabe-a.txt ../Quellen/
+\end{Verbatim}
+\end{befehl}
+\end{karte}
+
+\begin{tipp}
+PDF-Dateien wandeln Sie mit \datei{pdftotext} um. Das kommt mit dem Paket
+\datei{poppler} aus Homebrew. Wer lieber mit Fenstern arbeitet: WCopyFind
+läuft laut Autor unter macOS mit Wine\q{9}.
+\end{tipp}
+
+% ------------------------------------------------------------------ Teil 4
+\teil{4}{Übung: zwei Texte vergleichen}{etwa 10 Minuten}
+
+Im Ordner \datei{Uebung} liegen zwei erfundene Texte. \datei{quelle.txt} ist
+ein kurzer Fachtext. \datei{abgabe.txt} ist eine Abgabe, die sich darauf
+stützt.
+
+\begin{teilschritte}
+\ts{1} Den \href{https://people.f4.htw-berlin.de/~weberwu/simtexter/app.html}{Similarity Texter}
+öffnen. Links \datei{quelle.txt}, rechts \datei{abgabe.txt} laden oder den Text
+einfügen. Den Vergleich starten.
+\ts{2} Vergleichen Sie beide Dateien zusätzlich mit dem Werkzeug für Ihr
+System. In WCopyFind setzen Sie dafür \textbf{Fewest Matches to Report}
+auf~10. Unter GNU/Linux: \texttt{sim\_text quelle.txt abgabe.txt}. Unter
+macOS: \texttt{text-matcher quelle.txt abgabe.txt}.
+\ts{3} Beantworten Sie für sich drei Fragen: Welche Stellen sind markiert?
+Welche Stelle der Abgabe stammt erkennbar aus der Quelle, ist aber nicht
+markiert? Welche markierte Stelle ist kein Plagiat?
+\end{teilschritte}
+
+\begin{aufloesung}
+\textbf{Markiert} sind zwei Stellen. Der zweite und dritte Satz der Abgabe
+sind wörtlich übernommen, ohne Anführungszeichen und ohne Beleg. Das ist der
+typische Fund.
+
+\textbf{Nicht markiert} ist der Satz über Untertitel. Er gibt den Gedanken der
+Quelle mit anderen Worten wieder, ebenfalls ohne Beleg. Die Software sieht das
+nicht.
+
+\textbf{Kein Plagiat} ist der Satz mit „Krause (2024) schreibt“. Er ist
+markiert, steht aber in Anführungszeichen und nennt die Quelle.
+\end{aufloesung}
+
+% ------------------------------------------------------------------ Teil 5
+\teil{5}{Einen Treffer prüfen}{etwa 5 Minuten}
+
+\begin{checkliste}{Vor jedem Verdacht}
+\begin{haekchen}{\kaestchen}
+\punkt Ist die Stelle als Zitat gekennzeichnet und belegt?
+\punkt Stammt die Stelle aus der Aufgabenstellung, einer Vorlage oder einem gemeinsamen Gruppentext?
+\punkt Ist es eine feste Wendung, eine Definition oder eine Formel aus dem Fach?
+\punkt Haben zwei Abgaben dieselbe Quelle benutzt, statt voneinander abzuschreiben?
+\punkt Ist die Fundstelle so lang und so eigen, dass ein Zufall ausscheidet?
+\end{haekchen}
+\end{checkliste}
+
+\textbf{Vorlagen aus dem Vergleich nehmen.} Bei Programmieraufgaben übergeben
+Sie JPlag den vorgegebenen Code als Basis. Dieser Teil zählt dann nicht\q{6}:
+
+\begin{befehl}
+\begin{Verbatim}
+java -jar jplag.jar -l python3 --bc Vorlage Abgaben
+\end{Verbatim}
+\end{befehl}
+{\footnotesize\color{hsdgrau}\datei{jplag.jar} steht für die heruntergeladene \datei{.jar}-Datei von
+\href{https://github.com/jplag/JPlag/releases}{github.com/jplag/JPlag/releases}.
+\datei{Vorlage} und \datei{Abgaben} sind Ordner. Der Bericht öffnet sich danach im Browser\q{6}.}
+
+\begin{tipp}
+Ein Treffer ist der Anfang eines Gesprächs, kein Urteil. Sprechen Sie mit der
+oder dem Studierenden, bevor Sie etwas festhalten. Wie ein Verdacht förmlich
+weiterbehandelt wird, regelt die Prüfungsordnung Ihres Studiengangs.
+Fragen zum Einsatz in Ihrem Kurs beantwortet das ZWEK unter \zwekmail.
+\end{tipp}
+
+% ------------------------------------------------------------------ Quellen
+\needspace{10\baselineskip}
+\vspace{10pt}
+{\footnotesize\bfseries\color{hsddunkel}\versal{Quellen}}\par\vspace{2pt}
+{\footnotesize\RaggedRight
+\begin{list}{}{\setlength{\leftmargin}{26pt}\setlength{\labelwidth}{20pt}
+  \setlength{\labelsep}{4pt}\setlength{\itemsep}{2pt}\setlength{\topsep}{0pt}}
+\item[{[1]}]\label{q1} HTW Berlin: Results of the Plagiarism Detection System Test 2013.
+  \url{https://plagiat.htw-berlin.de/?p=2659}
+\item[{[2]}]\label{q2} Foltýnek, T. u.\,a. (2020): Testing of support tools for plagiarism detection.
+  International Journal of Educational Technology in Higher Education 17, 46.
+  \url{https://doi.org/10.1186/s41239-020-00192-4}
+\item[{[3]}]\label{q3} Bloomfield, L.: WCopyfind und WRepeatfind.
+  \url{https://github.com/lab3e/WFindApps}
+\item[{[4]}]\label{q4} Weber-Wulff, D.; Kalaidopoulou, S.: Similarity Texter, Dokumentation.
+  \url{https://people.f4.htw-berlin.de/~weberwu/simtexter/documentation.html}
+\item[{[5]}]\label{q5} Sağlam, T. u.\,a. (2024): Obfuscation-Resilient Software Plagiarism Detection with JPlag.
+  ICSE-Companion 2024. \url{https://publikationen.bibliothek.kit.edu/1000167858}
+\item[{[6]}]\label{q6} JPlag: Detecting Software Plagiarism.
+  \url{https://github.com/jplag/JPlag}
+\item[{[7]}]\label{q7} heise: Kostenlose Plagiat-Scanner. Eine gute Idee?
+  \url{https://www.heise.de/tipps-tricks/Kostenlose-Plagiat-Scanner-eine-gute-Idee-6050693.html}
+\item[{[8]}]\label{q8} Bloomfield, L.: WCopyfind Instructions.
+  \url{https://plagiarism.bloomfieldmedia.com/software/wcopyfind-instructions/}
+\item[{[9]}]\label{q9} Bloomfield, L.: WCopyfind.
+  \url{https://wcopyfind.wfindapps.org}
+\item[{[10]}]\label{q10} Grune, D.: The software and text similarity tester SIM.
+  \url{https://dickgrune.com/Programs/similarity_tester/} und Handbuchseite sim\_text(1).
+  \url{https://manpages.debian.org/testing/similarity-tester/sim_text.1.en.html}
+\item[{[11]}]\label{q11} Ubuntu und Debian, Paketsuche similarity-tester.
+  \url{https://packages.ubuntu.com/search?keywords=similarity-tester},
+  \url{https://packages.debian.org/search?keywords=similarity-tester}
+\item[{[12]}]\label{q12} Reeve, J.: text-matcher.
+  \url{https://github.com/JonathanReeve/text-matcher}
+\end{list}}
+
+\begin{lizenz}\label{lizenz}
+\begin{minipage}[t]{2.3cm}\vspace{0pt}{\fontsize{26}{26}\selectfont\color{hsddunkel}\ccby}\end{minipage}%
+\begin{minipage}[t]{\dimexpr\linewidth-2.3cm}\vspace{0pt}\small
+Dieses Dokument steht unter der Lizenz CC~BY~4.0. Sie dürfen es kopieren,
+weitergeben und für eigene Kurse anpassen, auch die Übungstexte. Nennen Sie
+dabei die Quelle, am einfachsten mit diesem Satz:
+
+\vspace{5pt}
+\colorbox{white}{\parbox{\dimexpr\linewidth-2\fboxsep}{\footnotesize\RaggedRight
+„Abgaben auf Übereinstimmungen prüfen. Dokument für Lehrende“ von
+Christian-Maximilian Steier, ZWEK, Hochschule Düsseldorf, Lizenz CC~BY~4.0
+(\url{https://creativecommons.org/licenses/by/4.0/deed.de}),
+Quelle: \url{\quelle}}}
+
+\vspace{5pt}\footnotesize\color{hsdgrau}
+Haben Sie etwas geändert, ergänzen Sie „bearbeitet von …“. Die Logos der
+Hochschule und des ZWEK sind von der Lizenz ausgenommen.
+\end{minipage}
+\end{lizenz}
+
+\end{document}
